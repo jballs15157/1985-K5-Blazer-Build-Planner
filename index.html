@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1985 K5 Blazer — Build Planner & Pre-Drive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --panel: #111620;
+      --panel-2: #171e2c;
+      --border: #263042;
+      --text: #eef2f7;
+      --muted: #93a1b5;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+    }
+
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(10, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 12px;
+      height: 34px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ff5a52, #b91c1c);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      border-color: #465878;
+      background: #1e283b;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-red {
+      background: var(--accent-soft);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+      gap: 16px;
+      padding: 16px 18px 36px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1020px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #0d121b;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 300px;
+      max-height: 620px;
+      overflow: hidden;
+      background: #07090d;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .stage-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .stage-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.16s ease-out;
+    }
+
+    .stage-viewport.dragging .stage-canvas {
+      transition: none;
+    }
+
+    .stage-canvas img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .fallback-notice {
+      position: absolute;
+      inset: 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(15, 20, 30, 0.92);
+      border: 1px dashed #475569;
+      z-index: 4;
+    }
+
+    .fallback-notice.visible {
+      display: flex;
+    }
+
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(12, 16, 24, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pin:hover, .pin.active {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: var(--cyan);
+      background: rgba(15, 23, 42, 0.96);
+      z-index: 8;
+    }
+
+    .pin-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pin.status-done .pin-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .pin.status-mid .pin-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .pin.status-todo .pin-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    .system-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: #0d121b;
+    }
+
+    .sys-tile {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .sys-tile.active {
+      border-color: var(--cyan);
+      background: var(--panel-2);
+    }
+
+    .sys-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .meter {
+      height: 5px;
+      border-radius: 999px;
+      background: #232d3f;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .meter > div {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.2s ease;
+    }
+
+    .meter.done > div {
+      background: var(--green);
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0d121b;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 12px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .panel-body {
+      padding: 14px;
+      max-height: 700px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #1f293a;
+      background: #0e141f;
+      margin-bottom: 8px;
+    }
+
+    .task-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .add-task-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .add-task-form input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0a0e16;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .pre-card {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0e141f;
+      margin-bottom: 9px;
+    }
+
+    .pre-card.unlocked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .badge-lock {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .badge-open {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #6ee7b7;
+    }
+
+    textarea.export-box {
+      width: 100%;
+      min-height: 210px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #080b10;
+      color: #cbd5e1;
+      padding: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      resize: vertical;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge"></div>
+      <div>
+        <h1>1985 CHEVY K5 BLAZER — BUILD PLANNER</h1>
+        <p>SBC 350 · 700R4 · NP208 · Dana 60 / 14-Bolt · Holley Sniper EFI</p>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="pill">BUILD: <span id="overallPct" class="mono" style="color:#fbbf24;">0%</span></div>
+      <div class="pill">PRE-DRIVE UNLOCKED: <span id="preDrivePct" class="mono" style="color:#34d399;">0%</span></div>
+      <label class="btn" for="photoInput">Load / Swap Truck Photo</label>
+      <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+      <button class="btn btn-red" id="resetBtn" type="button">Reset Progress</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="stage-toolbar">
+        <div class="stage-controls">
+          <button class="btn" id="zoomInBtn" type="button">Zoom +</button>
+          <button class="btn" id="zoomOutBtn" type="button">Zoom −</button>
+          <button class="btn" id="resetViewBtn" type="button">Reset View</button>
+          <span id="zoomLabel" class="mono" style="font-size:11px;color:var(--muted);margin-left:4px;">100%</span>
+        </div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">
+          Scroll or drag to inspect · Click a pin to zoom
+        </div>
+      </div>
+
+      <div class="stage-viewport" id="viewport">
+        <div class="stage-canvas" id="canvas">
+          <img id="truckImg" src="./k5-blazer.jpg" alt="1985 Red Chevrolet K5 Blazer Silverado in garage" />
+          <div id="pinsLayer"></div>
+        </div>
+        <div class="fallback-notice" id="fallbackNotice">
+          <div style="font-weight:700;margin-bottom:6px;">Truck photo not found at <code>./k5-blazer.jpg</code></div>
+          <div style="font-size:12px;color:var(--muted);max-width:420px;margin-bottom:12px;">
+            Save your red 1985 K5 Blazer image as <code>k5-blazer.jpg</code> next to <code>index.html</code> in GitHub, or select a photo from your device below.
+          </div>
+          <label class="btn btn-red" for="photoInput">Choose K5 Blazer Photo</label>
+        </div>
+      </div>
+
+      <div class="system-strip" id="systemStrip"></div>
+    </section>
+
+    <aside class="card right-col">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tasks" type="button">System Checklist</button>
+        <button class="tab-btn" data-tab="predrive" type="button">Pre-Drive (<span id="unlockedCount">0</span>)</button>
+        <button class="tab-btn" data-tab="github" type="button">GitHub / Export</button>
+      </div>
+
+      <div class="panel-body" id="tab-tasks">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <div id="activeSysTitle" style="font-size:15px;font-weight:800;"></div>
+            <div id="activeSysSub" style="font-size:12px;color:var(--muted);"></div>
+          </div>
+          <div id="activeSysPct" class="mono" style="font-size:15px;font-weight:700;color:#fbbf24;">0%</div>
+        </div>
+        <div id="taskList"></div>
+        <form class="add-task-form" id="addTaskForm">
+          <input id="newTaskInput" type="text" placeholder="Add task to this system..." required />
+          <button class="btn btn-red" type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="panel-body" id="tab-predrive" style="display:none;">
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Each system's road-test verification items unlock automatically when that system reaches <strong>100%</strong>.
+        </p>
+        <div id="preDriveList"></div>
+      </div>
+
+      <div class="panel-body" id="tab-github" style="display:none;">
+        <div class="row-actions" style="margin-top:0;margin-bottom:10px;">
+          <button class="btn" id="modeMdBtn" type="button">Markdown Checklist</button>
+          <button class="btn" id="modeGhBtn" type="button">gh CLI Issues</button>
+          <button class="btn" id="modeJsonBtn" type="button">JSON State</button>
+        </div>
+        <textarea id="exportBox" class="export-box" readonly></textarea>
+        <div class="row-actions">
+          <button class="btn btn-red" id="copyExportBtn" type="button">Copy to Clipboard</button>
+          <button class="btn" id="downloadMdBtn" type="button">Download .md</button>
+          <span id="copyStatus" class="mono" style="font-size:11px;color:#34d399;align-self:center;"></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "k5_blazer_1985_planner_v1";
+    const PHOTO_KEY = "k5_blazer_1985_custom_photo_v1";
+
+    const DEFAULT_SYSTEMS = [
+      {
+        id: "brakes",
+        name: "Brakes & Lines",
+        short: "Brakes",
+        pin: { x: 46, y: 61, zoom: 2.15 },
+        summary: "Wilwood valve, SevnYoko bracketed T, 3/16\" NiCopp double flares & ORD rear discs",
+        tasks: [
+          { id: "b1", text: "Mount Wilwood adjustable prop valve on inner driver frame rail", done: false },
+          { id: "b2", text: "Mount SevnYoko bracketed brass T forward on driver frame rail", done: false },
+          { id: "b3", text: "Form NiCopp isolation loops off master cylinder & run 3/16\" lines", done: false },
+          { id: "b4", text: "Double-flare 3/8-24 inverted fittings (chamfer, lube, stop at shoulder)", done: false },
+          { id: "b5", text: "Route rear frame line with cushioned clamps & long droop-safe axle hose", done: false },
+          { id: "b6", text: "Verify 14-Bolt rear disc bleeders point up & bleed full system", done: false }
+        ],
+        preDrive: [
+          "Hold firm brake pedal pressure and inspect every 3/8-24 flare, Wilwood port & T-fitting for weeping",
+          "Confirm rear flex hose has slack at full suspension droop with zero tire/spring/exhaust rub",
+          "Test stopping & rear lockup bias in a safe low-speed area before road test"
+        ]
+      },
+      {
+        id: "axles_hubs",
+        name: "Dana 60 & 30-Spline Hubs",
+        short: "D60 & Hubs",
+        pin: { x: 41, y: 74, zoom: 2.35 },
+        summary: "30-spline D60 stubs, spindle locknut preload, snap-ring groove check & Warn lockouts",
+        tasks: [
+          { id: "h1", text: "Center front steering so axle U-joints are straight & shafts have plunge", done: false },
+          { id: "h2", text: "Torque inner spindle nut & locknut with 4-slot socket so locknut sits recessed", done: false },
+          { id: "h3", text: "Clean burrs/debris from new wheel hub internal snap-ring groove", done: false },
+          { id: "h4", text: "Degrease, inspect & seat Warn 30-spline lockout hubs flush with snap rings", done: false },
+          { id: "h5", text: "Inspect & torque 14-Bolt rear axle shafts, disc brackets & lug nuts", done: false }
+        ],
+        preDrive: [
+          "Confirm both Warn 30-spline hubs and retaining snap rings are seated flush with zero play",
+          "Verify 4WD lock and unlock engagement and check wheel bearing endplay"
+        ]
+      },
+      {
+        id: "drivetrain",
+        name: "NP208 & Driveshafts",
+        short: "NP208 & Shafts",
+        pin: { x: 56, y: 63, zoom: 2.2 },
+        summary: "SBC 350, 700R4 TV cable, NP208 slip yoke, 1\" pull-back measurement & parallel angles",
+        tasks: [
+          { id: "d1", text: "Set truck on tires at true ride height (off jack stands)", done: false },
+          { id: "d2", text: "Bottom out rear slip yoke in NP208 and pull back 1\" to measure yoke-to-pinion", done: false },
+          { id: "d3", text: "Match 14-Bolt pinion angle parallel to NP208 output for slip-yoke U-joints", done: false },
+          { id: "d4", text: "Verify 700R4 TV cable geometry/pressure & NP208/engine/trans fluid levels", done: false },
+          { id: "d5", text: "Install custom rear & front driveshafts with proper U-joint phase & torque", done: false }
+        ],
+        preDrive: [
+          "Check rear slip-yoke spline engagement depth and confirm zero driveshaft/exhaust contact",
+          "Verify 700R4 shifts cleanly under light throttle and check for ATF/gear oil drips"
+        ]
+      },
+      {
+        id: "suspension",
+        name: "8\" Lift & Crossover Steering",
+        short: "Lift & Steering",
+        pin: { x: 35, y: 66, zoom: 2.2 },
+        summary: "8\" front springs + ORD shackles, 4\" rear + shackle reverse, ORD crossover & box brace",
+        tasks: [
+          { id: "s1", text: "Torque 8\" front leaf spring bolts, ORD shackles & U-bolts", done: false },
+          { id: "s2", text: "Torque 4\" rear springs, shackle reverse hardware & shocks", done: false },
+          { id: "s3", text: "Verify ORD crossover draglink, steering arm studs & frame steering box brace", done: false },
+          { id: "s4", text: "Set rough front toe & torque tie-rod/draglink jam nuts and wheel lugs", done: false }
+        ],
+        preDrive: [
+          "Cycle steering lock-to-lock on ground to confirm zero draglink/frame/tire rub",
+          "Recheck crossover arm nuts, draglink jam nuts, steering box bolts & wheel lug torque"
+        ]
+      },
+      {
+        id: "exhaust",
+        name: "Exhaust System",
+        short: "Exhaust",
+        pin: { x: 53, y: 58, zoom: 2.1 },
+        summary: "Header/manifold bolts, driveshaft & brake line clearance, O2 bung angle & hangers",
+        tasks: [
+          { id: "ex1", text: "Torque header/manifold fasteners & check clearance to steering & frame", done: false },
+          { id: "ex2", text: "Route pipes clear of NP208, driveshafts, shackle reverse & 3/16\" brake/fuel lines", done: false },
+          { id: "ex3", text: "Position Sniper wideband O2 bung past collector angled upward with no leaks", done: false },
+          { id: "ex4", text: "Hang mufflers & tailpipes with rubber isolators exiting clear of rear cab draft", done: false }
+        ],
+        preDrive: [
+          "Check for exhaust leaks and verify heat shielding near brake lines, fuel lines & wiring",
+          "Confirm tailpipes and hangers clear rear springs and shackles at full compression"
+        ]
+      },
+      {
+        id: "electrical",
+        name: "Electrical (All Systems)",
+        short: "Electrical",
+        pin: { x: 44, y: 47, zoom: 2.0 },
+        summary: "Battery & engine/frame/body grounds, Sniper EFI power/ground, charging, lights & wipers",
+        tasks: [
+          { id: "el1", text: "Verify heavy battery cables & grounds (battery, engine block, frame, cab/body)", done: false },
+          { id: "el2", text: "Confirm Sniper EFI direct battery power/ground, cranking 12V & sensor routing", done: false },
+          { id: "el3", text: "Test alternator charging voltage (~13.8V–14.4V), starter & fuse block circuits", done: false },
+          { id: "el4", text: "Test headlights, high beams, turn signals, brake lights, reverse, wipers & HVAC", done: false }
+        ],
+        preDrive: [
+          "Verify steady charging voltage, Sniper handheld readings & working brake/turn/head lights",
+          "Confirm no loose hot leads, chafed harnesses or blown fuses"
+        ]
+      },
+      {
+        id: "interior",
+        name: "Interior (Dash, Seats, Stereo)",
+        short: "Interior",
+        pin: { x: 61, y: 27, zoom: 2.1 },
+        summary: "Dash pad & gauges, front/rear seats & belts, door hardware & head unit/speakers",
+        tasks: [
+          { id: "in1", text: "Secure dash pad, verify cluster gauges (oil, temp, volts, fuel, speedo) & bulbs", done: false },
+          { id: "in2", text: "Bolt & torque front seats, rear bench mounts & all seat belt anchors/latches", done: false },
+          { id: "in3", text: "Install door panels, window/tailgate controls & verify unobstructed pedals", done: false },
+          { id: "in4", text: "Wire & test stereo head unit, speakers & fused power/ground runs", done: false }
+        ],
+        preDrive: [
+          "Confirm driver seat locked, seat belt fastened & brake/throttle pedals completely clear",
+          "Verify oil pressure and coolant temp gauges are live before rolling out"
+        ]
+      },
+      {
+        id: "efi_fuel",
+        name: "SBC 350, Sniper EFI & Cooling",
+        short: "350 & Sniper EFI",
+        pin: { x: 33, y: 46, zoom: 2.05 },
+        summary: "Holley Sniper fuel pressure, tank/lines, radiator/fan shroud & initial startup",
+        tasks: [
+          { id: "f1", text: "Verify fuel tank venting, fuel lines & Sniper EFI regulated fuel pressure with zero leaks", done: false },
+          { id: "f2", text: "Fill & bleed radiator/coolant system, verify fan shroud clearance & belt alignment", done: false },
+          { id: "f3", text: "Complete Sniper initial wizard setup, check timing/idle & warm up to operating temp", done: false }
+        ],
+        preDrive: [
+          "Inspect fuel fittings, Sniper throttle linkage return & coolant levels with engine warm",
+          "Verify steady idle and clean throttle response before leaving the driveway"
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SYSTEMS);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return structuredClone(DEFAULT_SYSTEMS);
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_SYSTEMS);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(systems));
+      } catch {}
+    }
+
+    let systems = loadState();
+    let activeSysId = systems[0].id;
+    let exportMode = "md";
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+
+    const viewport = document.getElementById("viewport");
+    const canvas = document.getElementById("canvas");
+    const truckImg = document.getElementById("truckImg");
+    const fallbackNotice = document.getElementById("fallbackNotice");
+    const pinsLayer = document.getElementById("pinsLayer");
+    const systemStrip = document.getElementById("systemStrip");
+
+    try {
+      const savedPhoto = localStorage.getItem(PHOTO_KEY);
+      if (savedPhoto) truckImg.src = savedPhoto;
+    } catch {}
+
+    truckImg.addEventListener("error", () => {
+      fallbackNotice.classList.add("visible");
+    });
+
+    truckImg.addEventListener("load", () => {
+      fallbackNotice.classList.remove("visible");
+    });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        truckImg.src = dataUrl;
+        fallbackNotice.classList.remove("visible");
+        try { localStorage.setItem(PHOTO_KEY, dataUrl); } catch {}
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function sysPct(sys) {
+      if (!sys.tasks.length) return 0;
+      const done = sys.tasks.filter((t) => t.done).length;
+      return Math.round((done / sys.tasks.length) * 100);
+    }
+
+    function applyTransform() {
+      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function focusPin(sys) {
+      activeSysId = sys.id;
+      zoom = sys.pin.zoom || 1.9;
+      const rect = viewport.getBoundingClientRect();
+      const offsetX = (50 - sys.pin.x) / 100;
+      const offsetY = (50 - sys.pin.y) / 100;
+      panX = offsetX * rect.width * zoom * 0.65;
+      panY = offsetY * rect.height * zoom * 0.65;
+      applyTransform();
+      render();
+    }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      zoom = Math.min(3.5, +(zoom + 0.25).toFixed(2));
+      applyTransform();
+    });
+
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      zoom = Math.max(1, +(zoom - 0.25).toFixed(2));
+      if (zoom === 1) { panX = 0; panY = 0; }
+      applyTransform();
+    });
+
+    document.getElementById("resetViewBtn").addEventListener("click", () => {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      applyTransform();
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      zoom = Math.max(1, Math.min(3.5, +(zoom + delta).toFixed(2)));
+      if (zoom === 1) { panX = 0; panY = 0; }
+      applyTransform();
+    }, { passive: false });
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".pin")) return;
+      isDragging = true;
+      viewport.classList.add("dragging");
+      dragStart = { x: e.clientX - panX, y: e.clientY - panY };
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - dragStart.x;
+      panY = e.clientY - dragStart.y;
+      applyTransform();
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+      viewport.classList.remove("dragging");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-tasks").style.display = tab === "tasks" ? "block" : "none";
+        document.getElementById("tab-predrive").style.display = tab === "predrive" ? "block" : "none";
+        document.getElementById("tab-github").style.display = tab === "github" ? "block" : "none";
+        if (tab === "github") renderExport();
+      });
+    });
+
+    document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newTaskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const sys = systems.find((s) => s.id === activeSysId);
+      if (!sys) return;
+      sys.tasks.push({ id: "custom_" + Date.now(), text, done: false });
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      systems = structuredClone(DEFAULT_SYSTEMS);
+      activeSysId = systems[0].id;
+      saveState();
+      render();
+    });
+
+    function buildMarkdown() {
+      const lines = ["# 1985 Chevy K5 Blazer — Build & Pre-Drive Checklist", ""];
+      for (const sys of systems) {
+        const pct = sysPct(sys);
+        lines.push(`## ${sys.name} (${pct}%)`);
+        for (const t of sys.tasks) {
+          lines.push(`- [${t.done ? "x" : " "}] ${t.text}`);
+        }
+        if (pct === 100 && sys.preDrive?.length) {
+          lines.push("### Unlocked Pre-Drive Checks");
+          for (const check of sys.preDrive) {
+            lines.push(`- [ ] ${check}`);
+          }
+        }
+        lines.push("");
+      }
+      return lines.join("\n");
+    }
+
+    function buildGhCli() {
+      const cmds = [];
+      for (const sys of systems) {
+        for (const t of sys.tasks) {
+          if (!t.done) {
+            const safeTitle = `${sys.short}: ${t.text}`.replace(/"/g, '\\"');
+            cmds.push(`gh issue create --title "${safeTitle}" --label "k5-blazer,${sys.id}"`);
+          }
+        }
+      }
+      return cmds.length ? cmds.join("\n") : "# All tasks completed!";
+    }
+
+    function renderExport() {
+      const box = document.getElementById("exportBox");
+      if (exportMode === "md") box.value = buildMarkdown();
+      else if (exportMode === "gh") box.value = buildGhCli();
+      else box.value = JSON.stringify(systems, null, 2);
+    }
+
+    document.getElementById("modeMdBtn").addEventListener("click", () => { exportMode = "md"; renderExport(); });
+    document.getElementById("modeGhBtn").addEventListener("click", () => { exportMode = "gh"; renderExport(); });
+    document.getElementById("modeJsonBtn").addEventListener("click", () => { exportMode = "json"; renderExport(); });
+
+    document.getElementById("copyExportBtn").addEventListener("click", async () => {
+      const box = document.getElementById("exportBox");
+      try {
+        await navigator.clipboard.writeText(box.value);
+        document.getElementById("copyStatus").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("copyStatus").textContent = ""; }, 1800);
+      } catch {}
+    });
+
+    document.getElementById("downloadMdBtn").addEventListener("click", () => {
+      const blob = new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "k5-blazer-checklist.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function render() {
+      const allTasks = systems.flatMap((s) => s.tasks);
+      const doneTasks = allTasks.filter((t) => t.done).length;
+      const overall = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;
+      document.getElementById("overallPct").textContent = `${overall}%`;
+
+      const unlockedSystems = systems.filter((s) => sysPct(s) === 100);
+      const preDrivePct = Math.round((unlockedSystems.length / systems.length) * 100);
+      document.getElementById("preDrivePct").textContent = `${preDrivePct}%`;
+      document.getElementById("unlockedCount").textContent = String(unlockedSystems.length);
+
+      pinsLayer.innerHTML = "";
+      systemStrip.innerHTML = "";
+
+      for (const sys of systems) {
+        const pct = sysPct(sys);
+        const statusClass = pct === 100 ? "status-done" : pct > 0 ? "status-mid" : "status-todo";
+
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = `pin ${statusClass} ${sys.id === activeSysId ? "active" : ""}`;
+        pin.style.left = `${sys.pin.x}%`;
+        pin.style.top = `${sys.pin.y}%`;
+        pin.innerHTML = `<span class="pin-dot"></span><span>${sys.short} ${pct}%</span>`;
+        pin.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          focusPin(sys);
+        });
+        pinsLayer.appendChild(pin);
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `sys-tile ${sys.id === activeSysId ? "active" : ""}`;
+        tile.innerHTML = `
+          <div class="sys-tile-top">
+            <span>${sys.short}</span>
+            <span class="mono">${pct}%</span>
+          </div>
+          <div class="meter ${pct === 100 ? "done" : ""}"><div style="width:${pct}%"></div></div>
+        `;
+        tile.addEventListener("click", () => focusPin(sys));
+        systemStrip.appendChild(tile);
+      }
+
+      const activeSys = systems.find((s) => s.id === activeSysId) || systems[0];
+      const activePct = sysPct(activeSys);
+      document.getElementById("activeSysTitle").textContent = activeSys.name;
+      document.getElementById("activeSysSub").textContent = activeSys.summary;
+      document.getElementById("activeSysPct").textContent = `${activePct}%`;
+      document.getElementById("activeSysPct").style.color = activePct === 100 ? "#34d399" : "#fbbf24";
+
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+      for (const task of activeSys.tasks) {
+        const item = document.createElement("div");
+        item.className = `task-item ${task.done ? "done" : ""}`;
+        item.innerHTML = `
+          <input type="checkbox" ${task.done ? "checked" : ""} />
+          <div>
+            <div class="task-title">${task.text}</div>
+          </div>
+        `;
+        item.querySelector("input").addEventListener("change", (e) => {
+          task.done = e.target.checked;
+          saveState();
+          render();
+        });
+        taskList.appendChild(item);
+      }
+
+      const preDriveList = document.getElementById("preDriveList");
+      preDriveList.innerHTML = "";
+      for (const sys of systems) {
+        const isUnlocked = sysPct(sys) === 100;
+        const card = document.createElement("div");
+        card.className = `pre-card ${isUnlocked ? "unlocked" : ""}`;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:13px;">${sys.name}</strong>
+            <span class="${isUnlocked ? "badge-open" : "badge-lock"}">${isUnlocked ? "UNLOCKED (100%)" : `LOCKED (${sysPct(sys)}%)`}</span>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:12px;color:${isUnlocked ? "var(--text)" : "var(--muted)"};">
+            ${(sys.preDrive || []).map((c) => `<li>${c}</li>`).join("")}
+          </ul>
+        `;
+        preDriveList.appendChild(card);
+      }
+
+      if (document.getElementById("tab-github").style.display !== "none") {
+        renderExport();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
