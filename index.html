@@ -26,12 +26,18 @@
 
     * { box-sizing: border-box; }
 
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       font-family: "Inter", system-ui, -apple-system, sans-serif;
-      line-height: 1.45;
+      font-size: 1rem;
+      line-height: 1.5;
     }
 
     code, pre, .mono {
@@ -48,7 +54,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
-      background: rgba(10, 13, 18, 0.92);
+      background: rgba(10, 13, 18, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -61,22 +67,23 @@
 
     .brand-badge {
       width: 12px;
-      height: 34px;
+      height: 36px;
       border-radius: 4px;
       background: linear-gradient(180deg, #ff5a52, #b91c1c);
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+      flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: 0.02em;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
@@ -91,24 +98,31 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 12px;
+      min-height: 40px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: var(--panel);
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 0.875rem;
       font-weight: 600;
     }
 
     .btn {
       appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
       transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
 
@@ -154,8 +168,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 10px;
+      padding: 12px;
       border-bottom: 1px solid var(--border);
       background: #0d121b;
     }
@@ -164,14 +178,14 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .stage-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      min-height: 300px;
+      min-height: 280px;
       max-height: 620px;
       overflow: hidden;
       background: #07090d;
@@ -229,15 +243,17 @@
       z-index: 6;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 9px;
+      gap: 7px;
+      min-height: 36px;
+      padding: 7px 11px;
       border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
-      background: rgba(12, 16, 24, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background: rgba(12, 16, 24, 0.9);
       color: #fff;
-      font-size: 11px;
+      font-size: 0.8125rem;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -250,8 +266,8 @@
     }
 
     .pin-dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -262,21 +278,23 @@
 
     .system-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
       padding: 12px;
       border-top: 1px solid var(--border);
       background: #0d121b;
     }
 
     .sys-tile {
+      min-height: 56px;
       text-align: left;
-      padding: 9px 10px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
       cursor: pointer;
+      touch-action: manipulation;
       transition: border-color 0.15s, background 0.15s;
     }
 
@@ -289,17 +307,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
+      gap: 8px;
+      font-size: 0.875rem;
       font-weight: 700;
     }
 
     .meter {
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
       background: #232d3f;
       overflow: hidden;
-      margin-top: 7px;
+      margin-top: 8px;
     }
 
     .meter > div {
@@ -326,51 +344,60 @@
 
     .tab-btn {
       flex: 1;
-      padding: 11px 12px;
+      min-height: 48px;
+      padding: 12px 10px;
       border: 0;
-      border-bottom: 2px solid transparent;
+      border-bottom: 3px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 0.875rem;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .tab-btn.active {
       color: var(--text);
       border-bottom-color: var(--accent);
-      background: rgba(239, 68, 68, 0.06);
+      background: rgba(239, 68, 68, 0.08);
     }
 
     .panel-body {
-      padding: 14px;
-      max-height: 700px;
+      padding: 16px;
+      max-height: 750px;
       overflow-y: auto;
     }
 
     .task-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 9px;
+      gap: 12px;
+      min-height: 52px;
+      padding: 12px;
+      border-radius: 10px;
       border: 1px solid #1f293a;
       background: #0e141f;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
     .task-item input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      margin-top: 2px;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
+      margin-top: 1px;
       accent-color: var(--green);
       cursor: pointer;
+      touch-action: manipulation;
       flex-shrink: 0;
     }
 
     .task-title {
-      font-size: 13px;
+      font-size: 1rem;
       font-weight: 600;
+      line-height: 1.4;
     }
 
     .task-item.done .task-title {
@@ -380,26 +407,27 @@
 
     .add-task-form {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     .add-task-form input {
       flex: 1;
-      padding: 8px 10px;
-      border-radius: 8px;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #0a0e16;
       color: var(--text);
-      font-size: 12px;
+      font-size: 1rem;
     }
 
     .pre-card {
-      padding: 11px;
+      padding: 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #0e141f;
-      margin-bottom: 9px;
+      margin-bottom: 12px;
     }
 
     .pre-card.unlocked {
@@ -408,18 +436,18 @@
     }
 
     .badge-lock {
-      font-size: 10px;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: var(--amber-soft);
       color: #fcd34d;
     }
 
     .badge-open {
-      font-size: 10px;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: var(--green-soft);
       color: #6ee7b7;
@@ -427,22 +455,66 @@
 
     textarea.export-box {
       width: 100%;
-      min-height: 210px;
+      min-height: 220px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #080b10;
       color: #cbd5e1;
-      padding: 10px;
+      padding: 12px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-size: 0.875rem;
       resize: vertical;
     }
 
     .row-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      .stats-bar {
+        width: 100%;
+      }
+
+      .stats-bar .btn {
+        flex: 1 1 auto;
+      }
+
+      .layout {
+        padding: 12px 12px 32px;
+        gap: 12px;
+      }
+
+      .stage-viewport {
+        aspect-ratio: 4 / 3;
+        min-height: 240px;
+      }
+
+      .system-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .panel-body {
+        padding: 12px;
+        max-height: none;
+        overflow-y: visible;
+      }
+
+      .add-task-form {
+        flex-direction: column;
+      }
+
+      .add-task-form .btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -471,10 +543,10 @@
           <button class="btn" id="zoomInBtn" type="button">Zoom +</button>
           <button class="btn" id="zoomOutBtn" type="button">Zoom −</button>
           <button class="btn" id="resetViewBtn" type="button">Reset View</button>
-          <span id="zoomLabel" class="mono" style="font-size:11px;color:var(--muted);margin-left:4px;">100%</span>
+          <span id="zoomLabel" class="mono" style="font-size:0.875rem;color:var(--muted);margin-left:4px;">100%</span>
         </div>
-        <div class="mono" style="font-size:11px;color:var(--muted);">
-          Scroll or drag to inspect · Click a pin to zoom
+        <div class="mono" style="font-size:0.8125rem;color:var(--muted);">
+          Scroll or drag to inspect · Tap a pin to zoom
         </div>
       </div>
 
@@ -485,7 +557,7 @@
         </div>
         <div class="fallback-notice" id="fallbackNotice">
           <div style="font-weight:700;margin-bottom:6px;">Truck photo not found at <code>./k5-blazer.jpg</code></div>
-          <div style="font-size:12px;color:var(--muted);max-width:420px;margin-bottom:12px;">
+          <div style="font-size:0.875rem;color:var(--muted);max-width:420px;margin-bottom:12px;">
             Save your red 1985 K5 Blazer image as <code>k5-blazer.jpg</code> next to <code>index.html</code> in GitHub, or select a photo from your device below.
           </div>
           <label class="btn btn-red" for="photoInput">Choose K5 Blazer Photo</label>
@@ -497,18 +569,18 @@
 
     <aside class="card right-col">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tasks" type="button">System Checklist</button>
+        <button class="tab-btn active" data-tab="tasks" type="button">Checklist</button>
         <button class="tab-btn" data-tab="predrive" type="button">Pre-Drive (<span id="unlockedCount">0</span>)</button>
-        <button class="tab-btn" data-tab="github" type="button">GitHub / Export</button>
+        <button class="tab-btn" data-tab="github" type="button">Export</button>
       </div>
 
       <div class="panel-body" id="tab-tasks">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
           <div>
-            <div id="activeSysTitle" style="font-size:15px;font-weight:800;"></div>
-            <div id="activeSysSub" style="font-size:12px;color:var(--muted);"></div>
+            <div id="activeSysTitle" style="font-size:1.125rem;font-weight:800;"></div>
+            <div id="activeSysSub" style="font-size:0.9rem;color:var(--muted);margin-top:2px;"></div>
           </div>
-          <div id="activeSysPct" class="mono" style="font-size:15px;font-weight:700;color:#fbbf24;">0%</div>
+          <div id="activeSysPct" class="mono" style="font-size:1.125rem;font-weight:700;color:#fbbf24;flex-shrink:0;">0%</div>
         </div>
         <div id="taskList"></div>
         <form class="add-task-form" id="addTaskForm">
@@ -518,23 +590,23 @@
       </div>
 
       <div class="panel-body" id="tab-predrive" style="display:none;">
-        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:0;">
           Each system's road-test verification items unlock automatically when that system reaches <strong>100%</strong>.
         </p>
         <div id="preDriveList"></div>
       </div>
 
       <div class="panel-body" id="tab-github" style="display:none;">
-        <div class="row-actions" style="margin-top:0;margin-bottom:10px;">
-          <button class="btn" id="modeMdBtn" type="button">Markdown Checklist</button>
+        <div class="row-actions" style="margin-top:0;margin-bottom:12px;">
+          <button class="btn" id="modeMdBtn" type="button">Markdown</button>
           <button class="btn" id="modeGhBtn" type="button">gh CLI Issues</button>
-          <button class="btn" id="modeJsonBtn" type="button">JSON State</button>
+          <button class="btn" id="modeJsonBtn" type="button">JSON</button>
         </div>
         <textarea id="exportBox" class="export-box" readonly></textarea>
         <div class="row-actions">
           <button class="btn btn-red" id="copyExportBtn" type="button">Copy to Clipboard</button>
           <button class="btn" id="downloadMdBtn" type="button">Download .md</button>
-          <span id="copyStatus" class="mono" style="font-size:11px;color:#34d399;align-self:center;"></span>
+          <span id="copyStatus" class="mono" style="font-size:0.875rem;color:#34d399;align-self:center;"></span>
         </div>
       </div>
     </aside>
@@ -963,7 +1035,7 @@
       const taskList = document.getElementById("taskList");
       taskList.innerHTML = "";
       for (const task of activeSys.tasks) {
-        const item = document.createElement("div");
+        const item = document.createElement("label");
         item.className = `task-item ${task.done ? "done" : ""}`;
         item.innerHTML = `
           <input type="checkbox" ${task.done ? "checked" : ""} />
@@ -987,11 +1059,11 @@
         card.className = `pre-card ${isUnlocked ? "unlocked" : ""}`;
         card.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-            <strong style="font-size:13px;">${sys.name}</strong>
+            <strong style="font-size:1rem;">${sys.name}</strong>
             <span class="${isUnlocked ? "badge-open" : "badge-lock"}">${isUnlocked ? "UNLOCKED (100%)" : `LOCKED (${sysPct(sys)}%)`}</span>
           </div>
-          <ul style="margin:0;padding-left:18px;font-size:12px;color:${isUnlocked ? "var(--text)" : "var(--muted)"};">
-            ${(sys.preDrive || []).map((c) => `<li>${c}</li>`).join("")}
+          <ul style="margin:0;padding-left:20px;font-size:0.9rem;color:${isUnlocked ? "var(--text)" : "var(--muted)"};">
+            ${(sys.preDrive || []).map((c) => `<li style="margin-bottom:4px;">${c}</li>`).join("")}
           </ul>
         `;
         preDriveList.appendChild(card);
